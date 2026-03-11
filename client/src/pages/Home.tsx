@@ -1,25 +1,86 @@
-import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
-import { Streamdown } from 'streamdown';
-
 /**
- * All content in this page are only for example, replace with your own feature implementation
- * When building pages, remember your instructions in Frontend Best Practices, Design Guide and Common Pitfalls
+ * Home — Main page assembling the Singapore Schools Educational Map
+ * Design: Cartographic Intelligence — full-viewport map-first layout with sidebar
  */
+import { useState } from "react";
+import { FilterPanel } from "@/components/FilterPanel";
+import { SchoolList } from "@/components/SchoolList";
+import { SchoolMap } from "@/components/SchoolMap";
+import { SchoolDetail } from "@/components/SchoolDetail";
+import { StatsBar } from "@/components/StatsBar";
+import { useSchoolData } from "@/contexts/SchoolDataContext";
+import { Loader2 } from "lucide-react";
+
 export default function Home() {
-  // If theme is switchable in App.tsx, we can implement theme toggling like this:
-  // const { theme, toggleTheme } = useTheme();
+  const { loading } = useSchoolData();
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [activeTab, setActiveTab] = useState<"filters" | "list">("filters");
+
+  if (loading) {
+    return (
+      <div className="h-screen w-screen flex flex-col items-center justify-center bg-background gap-4">
+        <div className="relative">
+          <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
+            <Loader2 className="w-8 h-8 animate-spin text-primary" />
+          </div>
+        </div>
+        <div className="text-center">
+          <p className="text-sm font-semibold text-foreground">Loading School Data</p>
+          <p className="text-xs text-muted-foreground mt-1">337 schools across Singapore</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <main>
-        {/* Example: lucide-react for icons */}
-        <Loader2 className="animate-spin" />
-        Example Page
-        {/* Example: Streamdown for markdown rendering */}
-        <Streamdown>Any **markdown** content</Streamdown>
-        <Button variant="default">Example Button</Button>
-      </main>
+    <div className="h-screen w-screen flex overflow-hidden">
+      {/* Left Sidebar */}
+      {sidebarCollapsed ? (
+        <FilterPanel collapsed={true} onToggle={() => setSidebarCollapsed(false)} />
+      ) : (
+        <div className="flex flex-col h-full w-80 flex-shrink-0">
+          {/* Header + Search (always visible) */}
+          <FilterPanel collapsed={false} onToggle={() => setSidebarCollapsed(true)} />
+
+          {/* Tab switcher */}
+          <div className="bg-sidebar border-t border-sidebar-border px-3 py-1.5 flex gap-1">
+            <button
+              onClick={() => setActiveTab("filters")}
+              className={`flex-1 text-[11px] py-1.5 rounded-md transition-colors ${
+                activeTab === "filters"
+                  ? "bg-sidebar-accent text-sidebar-foreground font-medium"
+                  : "text-sidebar-foreground/50 hover:text-sidebar-foreground/70"
+              }`}
+            >
+              Filters
+            </button>
+            <button
+              onClick={() => setActiveTab("list")}
+              className={`flex-1 text-[11px] py-1.5 rounded-md transition-colors ${
+                activeTab === "list"
+                  ? "bg-sidebar-accent text-sidebar-foreground font-medium"
+                  : "text-sidebar-foreground/50 hover:text-sidebar-foreground/70"
+              }`}
+            >
+              School List
+            </button>
+          </div>
+
+          {/* Tab content */}
+          {activeTab === "list" && (
+            <div className="bg-sidebar flex-1 overflow-hidden">
+              <SchoolList />
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Map Area */}
+      <div className="flex-1 relative">
+        <SchoolMap />
+        <SchoolDetail />
+        <StatsBar />
+      </div>
     </div>
   );
 }

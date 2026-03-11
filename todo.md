@@ -13,3 +13,8 @@
 - [x] Build chatbot frontend UI component (floating chat button + panel)
 - [x] Add sample questions to prompt parent interaction
 - [x] Test chatbot end-to-end
+- [x] Add comparison state management (select/deselect schools for comparison)
+- [x] Add "Compare" toggle button and selection indicators on markers/list
+- [x] Build comparison panel/modal with side-by-side school details
+- [x] Include CCAs, programmes, subjects, and general info in comparison
+- [x] Write vitest tests for comparison feature

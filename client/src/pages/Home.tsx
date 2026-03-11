@@ -9,11 +9,14 @@ import { SchoolMap } from "@/components/SchoolMap";
 import { SchoolDetail } from "@/components/SchoolDetail";
 import { StatsBar } from "@/components/StatsBar";
 import { SchoolChatbot } from "@/components/SchoolChatbot";
+import { CompareBar } from "@/components/CompareBar";
+import { ComparePanel } from "@/components/ComparePanel";
 import { useSchoolData } from "@/contexts/SchoolDataContext";
-import { Loader2 } from "lucide-react";
+import { Loader2, GitCompareArrows } from "lucide-react";
+import { AnimatePresence } from "framer-motion";
 
 export default function Home() {
-  const { loading } = useSchoolData();
+  const { loading, compareMode, setCompareMode } = useSchoolData();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [activeTab, setActiveTab] = useState<"filters" | "list">("filters");
 
@@ -43,28 +46,41 @@ export default function Home() {
           {/* Header + Search (always visible) */}
           <FilterPanel collapsed={false} onToggle={() => setSidebarCollapsed(true)} />
 
-          {/* Tab switcher */}
-          <div className="bg-sidebar border-t border-sidebar-border px-3 py-1.5 flex gap-1">
+          {/* Compare Mode Toggle + Tab switcher */}
+          <div className="bg-sidebar border-t border-sidebar-border px-3 py-1.5 flex flex-col gap-1.5">
             <button
-              onClick={() => setActiveTab("filters")}
-              className={`flex-1 text-[11px] py-1.5 rounded-md transition-colors ${
-                activeTab === "filters"
-                  ? "bg-sidebar-accent text-sidebar-foreground font-medium"
-                  : "text-sidebar-foreground/50 hover:text-sidebar-foreground/70"
+              onClick={() => setCompareMode(!compareMode)}
+              className={`w-full flex items-center justify-center gap-2 py-2 rounded-lg text-[11px] font-semibold transition-all ${
+                compareMode
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "bg-sidebar-accent text-sidebar-foreground hover:bg-sidebar-accent/80"
               }`}
             >
-              Filters
+              <GitCompareArrows size={14} />
+              {compareMode ? "Exit Compare Mode" : "Compare Schools"}
             </button>
-            <button
-              onClick={() => setActiveTab("list")}
-              className={`flex-1 text-[11px] py-1.5 rounded-md transition-colors ${
-                activeTab === "list"
-                  ? "bg-sidebar-accent text-sidebar-foreground font-medium"
-                  : "text-sidebar-foreground/50 hover:text-sidebar-foreground/70"
-              }`}
-            >
-              School List
-            </button>
+            <div className="flex gap-1">
+              <button
+                onClick={() => setActiveTab("filters")}
+                className={`flex-1 text-[11px] py-1.5 rounded-md transition-colors ${
+                  activeTab === "filters"
+                    ? "bg-sidebar-accent text-sidebar-foreground font-medium"
+                    : "text-sidebar-foreground/50 hover:text-sidebar-foreground/70"
+                }`}
+              >
+                Filters
+              </button>
+              <button
+                onClick={() => setActiveTab("list")}
+                className={`flex-1 text-[11px] py-1.5 rounded-md transition-colors ${
+                  activeTab === "list"
+                    ? "bg-sidebar-accent text-sidebar-foreground font-medium"
+                    : "text-sidebar-foreground/50 hover:text-sidebar-foreground/70"
+                }`}
+              >
+                School List
+              </button>
+            </div>
           </div>
 
           {/* Tab content */}
@@ -79,9 +95,15 @@ export default function Home() {
       {/* Map Area */}
       <div className="flex-1 relative">
         <SchoolMap />
-        <SchoolDetail />
+        <AnimatePresence>
+          <CompareBar />
+        </AnimatePresence>
+        {!compareMode && <SchoolDetail />}
         <StatsBar />
         <SchoolChatbot />
+        <AnimatePresence>
+          <ComparePanel />
+        </AnimatePresence>
       </div>
     </div>
   );

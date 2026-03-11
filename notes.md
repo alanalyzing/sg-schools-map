@@ -1,8 +1,3 @@
 # Current State - March 11
 
-## Map + Chatbot Working
-- Google Maps loads with all 337 school markers
-- Chatbot panel opens when clicking "Ask about schools" button
-- Chat panel shows welcome message, 8 sample questions, and input area
-- Need to test sending a question to the chatbot
-- Need to write vitest tests for the chatbot endpoint
+The comparison panel is fully working. It shows a side-by-side comparison of Raffles Institution and Hwa Chong Institution with all data sections visible: General Information (address, type, nature, session, principal, phone, email, MRT, bus, website), Special Designations (SAP, Autonomous, GEP, IP), MOE Programmes, Distinctive Programmes, and Co-Curricular Activities. The panel overlays the map with a semi-transparent backdrop and includes "Clear all" and close buttons. The CompareBar at the top still shows both schools selected (2/3). The extracted markdown confirms all CCA categories are being compared side by side with proper alignment.

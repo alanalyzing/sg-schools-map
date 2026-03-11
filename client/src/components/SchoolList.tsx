@@ -1,14 +1,23 @@
 /**
  * SchoolList — Scrollable list of filtered schools in the sidebar
  * Design: Cartographic Intelligence — compact list items with level color indicators
+ * Supports compare mode with selection checkboxes
  */
 import { useSchoolData } from "@/contexts/SchoolDataContext";
 import { getSchoolLevel, LEVEL_COLORS, LEVEL_LABELS } from "@/lib/types";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { MapPin, Award, Lightbulb } from "lucide-react";
+import { MapPin, Award, Lightbulb, Check } from "lucide-react";
 
 export function SchoolList() {
-  const { filteredSchools, selectedSchool, setSelectedSchool } = useSchoolData();
+  const {
+    filteredSchools,
+    selectedSchool,
+    setSelectedSchool,
+    compareMode,
+    toggleCompareSchool,
+    isInCompare,
+    compareSchools,
+  } = useSchoolData();
 
   if (filteredSchools.length === 0) {
     return (
@@ -31,28 +40,55 @@ export function SchoolList() {
           const level = getSchoolLevel(school.level);
           const color = LEVEL_COLORS[level];
           const isSelected = selectedSchool?.name === school.name;
+          const isCompareSelected = isInCompare(school.name);
           const badges: string[] = [];
           if (school.sap) badges.push("SAP");
           if (school.gifted) badges.push("GEP");
           if (school.ip) badges.push("IP");
           if (school.autonomous) badges.push("Auto");
 
+          const atMax = compareSchools.length >= 3 && !isCompareSelected;
+
           return (
             <button
               key={school.name}
-              onClick={() => setSelectedSchool(school)}
+              onClick={() => {
+                if (compareMode) {
+                  if (!atMax || isCompareSelected) {
+                    toggleCompareSchool(school);
+                  }
+                } else {
+                  setSelectedSchool(school);
+                }
+              }}
               className={`w-full text-left p-2.5 rounded-lg transition-all group ${
-                isSelected
+                isCompareSelected
+                  ? "bg-[#6366f1]/15 border border-[#6366f1]/30"
+                  : isSelected
                   ? "bg-sidebar-accent border border-sidebar-ring/30"
+                  : compareMode && atMax
+                  ? "opacity-40 border border-transparent cursor-not-allowed"
                   : "hover:bg-sidebar-accent/50 border border-transparent"
               }`}
             >
               <div className="flex items-start gap-2.5">
-                {/* Color indicator */}
-                <div
-                  className="w-2.5 h-2.5 rounded-full mt-1 flex-shrink-0"
-                  style={{ backgroundColor: color }}
-                />
+                {/* Compare checkbox or color indicator */}
+                {compareMode ? (
+                  <div
+                    className={`w-5 h-5 rounded-md mt-0.5 flex-shrink-0 flex items-center justify-center border-2 transition-all ${
+                      isCompareSelected
+                        ? "bg-[#6366f1] border-[#6366f1]"
+                        : "border-sidebar-foreground/30"
+                    }`}
+                  >
+                    {isCompareSelected && <Check size={12} className="text-white" />}
+                  </div>
+                ) : (
+                  <div
+                    className="w-2.5 h-2.5 rounded-full mt-1 flex-shrink-0"
+                    style={{ backgroundColor: color }}
+                  />
+                )}
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-medium text-sidebar-foreground truncate leading-tight">
                     {school.name}

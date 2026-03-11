@@ -8,6 +8,7 @@ import { SchoolList } from "@/components/SchoolList";
 import { SchoolMap } from "@/components/SchoolMap";
 import { SchoolDetail } from "@/components/SchoolDetail";
 import { StatsBar } from "@/components/StatsBar";
+import { SchoolChatbot } from "@/components/SchoolChatbot";
 import { useSchoolData } from "@/contexts/SchoolDataContext";
 import { Loader2 } from "lucide-react";
 
@@ -80,6 +81,7 @@ export default function Home() {
         <SchoolMap />
         <SchoolDetail />
         <StatsBar />
+        <SchoolChatbot />
       </div>
     </div>
   );
